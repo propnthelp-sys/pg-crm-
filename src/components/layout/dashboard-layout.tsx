@@ -13,6 +13,7 @@ interface DashboardLayoutProps {
     email: string;
     avatar?: string;
   } | null;
+  userId?: string;
 }
 
 export function DashboardLayout({ children, workspaceName, user }: DashboardLayoutProps) {
@@ -52,6 +53,7 @@ export function DashboardLayout({ children, workspaceName, user }: DashboardLayo
           onMenuClick={() => setIsSidebarOpen(true)}
           workspaceName={workspaceName}
           user={user}
+          userId={userId}
         />
         <main className="p-4 lg:p-6" id="main-content" tabIndex={-1}>
           {children}

@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { DashboardLayout } from '@/components/layout/dashboard-layout';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { NotificationProvider } from '@/components/providers/notification-provider';
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -10,7 +11,7 @@ async function getUserAndWorkspace() {
   const supabase = createServerSupabaseClient();
   
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { user: null, workspaceName: 'PG-CRM' };
+  if (!user) return { user: null, workspaceName: 'PG-CRM', userId: null };
 
   // Get user profile
   const { data: profile } = await supabase
@@ -45,20 +46,23 @@ async function getUserAndWorkspace() {
       role: profile?.role || 'staff',
     },
     workspaceName,
+    userId: user.id,
   };
 }
 
 export default async function DashboardRootLayout({ children }: DashboardLayoutProps) {
-  const { user, workspaceName } = await getUserAndWorkspace();
+  const { user, workspaceName, userId } = await getUserAndWorkspace();
 
   // Redirect to login if no user (middleware should handle this, but just in case)
-  if (!user) {
+  if (!user || !userId) {
     return React.createElement('div', null, 'Loading...');
   }
 
   return (
-    <DashboardLayout workspaceName={workspaceName} user={user}>
-      {children}
-    </DashboardLayout>
+    <NotificationProvider userId={userId}>
+      <DashboardLayout workspaceName={workspaceName} user={user} userId={userId}>
+        {children}
+      </DashboardLayout>
+    </NotificationProvider>
   );
 }

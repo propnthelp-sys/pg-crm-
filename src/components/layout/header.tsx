@@ -8,8 +8,9 @@ import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Separator } from '@/components/ui/separator';
-import { Menu, Bell, LogOut, User, Settings, ChevronDown, Sun, Moon, Monitor } from 'lucide-react';
+import { Menu, LogOut, User, Settings, ChevronDown, Sun, Moon, Monitor } from 'lucide-react';
 import { useTheme } from 'next-themes';
+import { NotificationBell } from '@/components/ui/notification-bell';
 
 interface HeaderProps {
   onMenuClick: () => void;
@@ -19,9 +20,10 @@ interface HeaderProps {
     email: string;
     avatar?: string;
   } | null;
+  userId?: string;
 }
 
-export function Header({ onMenuClick, workspaceName, user }: HeaderProps) {
+export function Header({ onMenuClick, workspaceName, user, userId }: HeaderProps) {
   const pathname = usePathname();
   const { theme, setTheme } = useTheme();
 
@@ -73,9 +75,7 @@ export function Header({ onMenuClick, workspaceName, user }: HeaderProps) {
           </Button>
 
           {/* Notifications */}
-          <Button variant="ghost" size="icon" aria-label="Notifications">
-            <Bell className="h-5 w-5" />
-          </Button>
+          {userId && <NotificationBell userId={userId} />}
 
           {/* User menu */}
           <DropdownMenu>
