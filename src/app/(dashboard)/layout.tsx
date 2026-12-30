@@ -1,24 +1,60 @@
-'use client';
-
 import * as React from 'react';
 import { DashboardLayout } from '@/components/layout/dashboard-layout';
-import { createClient } from '@/lib/supabase/client';
-import { getUser } from '@/lib/supabase/server';
+import { createServerSupabaseClient } from '@/lib/supabase/server';
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
 }
 
-export default async function DashboardRootLayout({ children }: DashboardLayoutProps) {
-  // In a real app, this would come from server-side auth
-  // For now, using mock data for development
-  const user = {
-    name: 'Vinay Kumar Reddy',
-    email: 'vinay@example.com',
-    avatar: undefined,
-  };
+async function getUserAndWorkspace() {
+  const supabase = createServerSupabaseClient();
+  
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { user: null, workspaceName: 'PG-CRM' };
 
-  const workspaceName = 'My PG';
+  // Get user profile
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('full_name, email, avatar_url, role')
+    .eq('id', user.id)
+    .single();
+
+  // Get user's workspace
+  const { data: member } = await supabase
+    .from('pg_workspace_members')
+    .select('workspace_id, role')
+    .eq('user_id', user.id)
+    .eq('is_active', true)
+    .single();
+
+  let workspaceName = 'PG-CRM';
+  if (member) {
+    const { data: workspace } = await supabase
+      .from('pg_workspaces')
+      .select('name')
+      .eq('id', member.workspace_id)
+      .single();
+    workspaceName = workspace?.name || 'PG-CRM';
+  }
+
+  return {
+    user: {
+      name: profile?.full_name || user.email?.split('@')[0] || 'User',
+      email: profile?.email || user.email || '',
+      avatar: profile?.avatar_url,
+      role: profile?.role || 'staff',
+    },
+    workspaceName,
+  };
+}
+
+export default async function DashboardRootLayout({ children }: DashboardLayoutProps) {
+  const { user, workspaceName } = await getUserAndWorkspace();
+
+  // Redirect to login if no user (middleware should handle this, but just in case)
+  if (!user) {
+    return React.createElement('div', null, 'Loading...');
+  }
 
   return (
     <DashboardLayout workspaceName={workspaceName} user={user}>

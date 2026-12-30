@@ -23,6 +23,9 @@ import {
   Home,
   Bed,
   Wallet,
+  FileText,
+  ClipboardList,
+  Download,
 } from 'lucide-react';
 
 const navigation = [
@@ -31,6 +34,8 @@ const navigation = [
   { name: 'Daily Guests', href: '/dashboard/daily-guests', icon: UserPlus },
   { name: 'Rooms & Beds', href: '/dashboard/rooms', icon: Bed },
   { name: 'Payments & Rent', href: '/dashboard/payments', icon: Wallet },
+  { name: 'Registrations', href: '/dashboard/registrations', icon: ClipboardList },
+  { name: 'Import Tenants', href: '/dashboard/import', icon: Download },
   { name: 'QR Registration', href: '/dashboard/qr', icon: QrCode },
   { name: 'Reports', href: '/dashboard/reports', icon: BarChart3 },
   { name: 'Staff', href: '/dashboard/staff', icon: UserCog },
